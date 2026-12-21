@@ -1,20 +1,22 @@
 # opencode-until
 
+[![CI](https://github.com/Maxtxd/opencode-until/actions/workflows/ci.yml/badge.svg)](https://github.com/Maxtxd/opencode-until/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node 22+](https://img.shields.io/badge/node-22%2B-brightgreen.svg)](package.json)
+
 A verifiable completion loop for [OpenCode](https://opencode.ai) V2 plugins.
 
 `/until <command>` stores a goal for the session, runs your check command, and keeps the agent working until that command **actually exits 0**. The model never decides it is done — your test suite, build, typecheck, or script does.
 
-```
+```bash
 /until npm test
 ```
 
 The check fails → the agent gets the failing output and keeps working → the plugin re-runs the check after every turn → exit 0 ends the loop.
 
-```
-/until npm test
-```
+**What the first prompt looks like**
 
-```
+````text
 [until 1/10] Work until this command exits 0:
 
     npm test
@@ -28,11 +30,11 @@ FAIL src/cart.test.ts
 ...
 ```
 --- end check output ---
-```
+````
 
-**when it passes**
+**When it passes**
 
-```
+```text
 until: passed — `npm test` exited 0 on check 3/10 (1.8s). Loop finished.
 ```
 
