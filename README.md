@@ -3,8 +3,9 @@
 [![CI](https://github.com/Maxtxd/opencode-until/actions/workflows/ci.yml/badge.svg)](https://github.com/Maxtxd/opencode-until/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-brightgreen.svg)](package.json)
+[![Site](https://img.shields.io/badge/site-maxtxd.github.io%2Fopencode--until-1f7a4d.svg)](https://maxtxd.github.io/opencode-until/)
 
-A verifiable completion loop for [OpenCode](https://opencode.ai) V2 plugins.
+A verifiable completion loop for [OpenCode](https://opencode.ai) V2 plugins. **Docs and demo: [maxtxd.github.io/opencode-until](https://maxtxd.github.io/opencode-until/)**
 
 `/until <command>` stores a goal for the session, runs your check command, and keeps the agent working until that command **actually exits 0**. The model never decides it is done — your test suite, build, typecheck, or script does.
 
