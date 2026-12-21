@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>opencode-until — done is a command, not an opinion</title>
+<meta name="description" content="A verifiable completion loop for OpenCode V2. /until <command> keeps the agent working until your check actually exits 0." />
+<meta property="og:title" content="opencode-until" />
+<meta property="og:description" content="A verifiable completion loop for OpenCode V2. Done is a command, not an opinion." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://maxtxd.github.io/opencode-until/" />
+<meta property="og:image" content="https://maxtxd.github.io/opencode-until/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="opencode-until — done is a command, not an opinion." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://maxtxd.github.io/opencode-until/og.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314202b'/%3E%3Cpath d='M8 11l4 5-4 5' stroke='%23f2f5f7' stroke-width='2' fill='none'/%3E%3Cpath d='M16 21h8' stroke='%232f8f5b' stroke-width='2'/%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <a class="wordmark" href="./">
+    <span class="wordmark-mark" aria-hidden="true">&gt;_</span>
+    opencode-until
+  </a>
+  <nav class="masthead-nav" aria-label="Project">
+    <a href="#how">How it works</a>
+    <a href="#commands">Commands</a>
+    <a href="#install">Install</a>
+    <a class="masthead-ext" href="https://github.com/Maxtxd/opencode-until">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Done is a command,<br />not an opinion.</h1>
+      <p class="hero-lede">
+        A verifiable completion loop for OpenCode&nbsp;V2. <code>/until npm test</code> runs your check
+        in the session directory and keeps the agent working until that process exits&nbsp;0.
+      </p>
+      <div class="hero-actions">
+        <a class="button" href="#install">Install the plugin</a>
+        <a class="text-link" href="https://github.com/Maxtxd/opencode-until">Read the source</a>
+      </div>
+      <p class="hero-meta">MIT · 55 offline tests · CI on Node 22 and 24</p>
+    </div>
+
+    <figure class="terminal" aria-label="Example /until session">
+      <div class="terminal-bar">
+        <span>repo — opencode</span>
+        <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="terminal-body">
+        <p><span class="prompt">›</span> <span class="cmd">/until npm test</span></p>
+        <p class="dim">[until 1/10] Work until this command exits 0:</p>
+        <p class="indent">npm test</p>
+        <p class="dim">The plugin ran it in /repo before starting you.</p>
+        <p class="dim">It exited <span class="fail">1</span> in 2.4s.</p>
+        <p class="rule-line" aria-hidden="true"></p>
+        <p class="out">FAIL src/cart.test.ts</p>
+        <p class="out">  ✗ applies the discount before tax</p>
+        <p class="out">    expected 89, got 100</p>
+        <p class="rule-line" aria-hidden="true"></p>
+        <p class="dim">the agent fixes the test…</p>
+        <p><span class="prompt">›</span> <span class="cmd">check 3/10</span></p>
+        <p class="pass">until: passed — `npm test` exited 0 on check 3/10 (1.8s).</p>
+        <p class="pass dim-pass">Loop finished. <span class="caret" aria-hidden="true"></span></p>
+      </div>
+    </figure>
+  </section>
+
+  <section class="band" id="gap">
+    <h2 class="band-title">The model can say it is done. The check decides.</h2>
+    <div class="band-grid">
+      <p class="band-lede">
+        Prompt-only loops ask the model to keep going until the tests pass, then trust its word that they did.
+        This one runs the command itself, after every turn, and reads the exit code.
+      </p>
+      <dl class="facts">
+        <div class="fact">
+          <dt>Only exit 0 ends the loop</dt>
+          <dd>Non-zero, timeouts and spawn errors all count as failure. There is no self-report path.</dd>
+        </div>
+        <div class="fact">
+          <dt>The goal survives compaction</dt>
+          <dd>A context hook injects the command, attempt count and last failure into every request.</dd>
+        </div>
+        <div class="fact">
+          <dt>Spinning is a stop condition</dt>
+          <dd>Identical results in a row end the loop and tell the agent to change approach.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="steps" id="how">
+    <h2 class="steps-title">How a loop runs</h2>
+    <ol class="step-list">
+      <li class="step">
+        <span class="step-num" aria-hidden="true">1</span>
+        <div class="step-copy">
+          <h3>Set the goal</h3>
+          <p><code>/until npm test</code> stores the command and options for this session. Starting a new <code>/until</code> replaces the old loop.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">2</span>
+        <div class="step-copy">
+          <h3>Check before the first turn</h3>
+          <p>The plugin runs the command in the session's directory. If it already passes, the loop ends and the model never wakes. If not, it gets the failing tail and goes to work.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">3</span>
+        <div class="step-copy">
+          <h3>Re-check after every idle</h3>
+          <p>Each finished turn is followed by another run. Pass ends it. Attempts, timeouts and identical failures are bounded and end it with a notice.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="context" id="context">
+    <div class="context-copy">
+      <h2>What the model sees</h2>
+      <p>
+        Every request carries the loop as system text, not as a message the agent can forget or summarise away.
+        The block is rebuilt from stored state, so compaction changes nothing.
+      </p>
+      <p>
+        Command output is treated as untrusted terminal text. It is stripped of escape sequences, capped to a tail,
+        and fenced before it reaches the model.
+      </p>
+    </div>
+    <pre class="context-block"><code>&lt;until-loop status="active" attempt="2" max="10"
+            remaining="8" check="npm test"&gt;
+A verifiable completion loop is active for this
+session. You are not done until the check
+command exits 0.
+Last check: exit 1 · 2.4s (check 2 of 10,
+identical result 2 times in a row).
+- The plugin runs the check itself after every turn.
+- Keep working until the check passes.
+- Do not edit, skip, or weaken the check.
+- If the same failure repeats, change approach.
+&lt;/until-loop&gt;</code></pre>
+  </section>
+
+  <section class="commands" id="commands">
+    <h2>Commands</h2>
+    <table class="table">
+      <thead>
+        <tr><th scope="col">Command</th><th scope="col">What happens</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>/until &lt;command&gt;</code></td><td>Start the loop. The command runs now and after every turn.</td></tr>
+        <tr><td><code>/until --max 5 &lt;cmd&gt;</code></td><td>Give up after 5 checks. Range 1–50, default 10.</td></tr>
+        <tr><td><code>/until --timeout 300 &lt;cmd&gt;</code></td><td>Per-check timeout in seconds. Range 1–3600, default 180.</td></tr>
+        <tr><td><code>/until --stall 4 &lt;cmd&gt;</code></td><td>Stop after 4 identical failures in a row. Range 2–20, default 3.</td></tr>
+        <tr><td><code>/until status</code></td><td>Command, checks used and left, last result.</td></tr>
+        <tr><td><code>/until stop</code></td><td>Cancel the loop and abort a running check.</td></tr>
+      </tbody>
+    </table>
+    <p class="table-note">Flags go before the command, or after <code>--</code>: <code>/until --max 5 -- npm test -- --runInBand</code></p>
+  </section>
+
+  <section class="states">
+    <h2>How a loop ends</h2>
+    <div class="state-row"><code class="state state-pass">passed</code><p>The command exited 0. The loop is finished.</p></div>
+    <div class="state-row"><code class="state">exhausted</code><p>The attempt cap was reached. Automatic continuation stops.</p></div>
+    <div class="state-row"><code class="state">stalled</code><p>The same failing result repeated. Change approach or the check.</p></div>
+    <div class="state-row"><code class="state">stopped</code><p>You ran <code>/until stop</code>, or the session was deleted.</p></div>
+  </section>
+
+  <section class="install" id="install">
+    <div class="install-inner">
+    <div class="install-copy">
+      <h2>Install</h2>
+      <p>Add the plugin to <code>opencode.jsonc</code>. Options are optional; command flags override them for one loop.</p>
+      <p class="install-note">Requires OpenCode V2 and Node 22+. The package ships TypeScript sources, loaded natively by OpenCode.</p>
+    </div>
+    <div class="install-code">
+      <div class="code-head"><span>opencode.jsonc</span><button class="copy" type="button" data-copy="install-snippet">Copy</button></div>
+      <pre><code id="install-snippet">{
+  "plugins": [
+    {
+      "package": "opencode-until",
+      "options": {
+        "maxAttempts": 10,
+        "timeoutSeconds": 180,
+        "stallLimit": 3,
+        "tailChars": 4000
+      }
+    }
+  ]
+}</code></pre>
+    </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <span class="wordmark-mark" aria-hidden="true">&gt;_</span>
+    <span>opencode-until</span>
+  </div>
+  <nav class="footer-nav" aria-label="Elsewhere">
+    <a href="https://github.com/Maxtxd/opencode-until">GitHub</a>
+    <a href="https://github.com/Maxtxd/opencode-until/issues">Issues</a>
+    <a href="https://github.com/Maxtxd/opencode-until/blob/main/LICENSE">MIT license</a>
+    <a href="https://discord.gg/ojailbreaks">Discord</a>
+  </nav>
+  <p class="footer-note">Built for OpenCode V2. The check is the spec.</p>
+</footer>
+
+<script src="./main.js"></script>
+</body>
+</html>
